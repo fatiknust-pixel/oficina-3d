@@ -3,6 +3,7 @@ import Galeria from './Galeria'
 import Dashboard from './Dashboard'
 import Cena from './oficina/Cena'
 import Painel from './oficina/Painel'
+import Icone from './Icone'
 import { LOCAIS } from './dados/oficina'
 import { COR_STATUS, NOME_STATUS, useSessoes, entrar, sair, restaurarExemplo, exportar, importar, type Status } from './dados/armazem'
 
@@ -18,12 +19,12 @@ function LoginAdmin({ onFechar }: { onFechar: () => void }) {
   const [erro, setErro] = useState(false)
   return (
     <div className="modal" onClick={onFechar}>
-      <form className="caixa" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); if (entrar('*', senha, 'Admin')) onFechar(); else setErro(true) }}>
-        <b>Entrar como admin</b>
+      <form className="form" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); if (entrar('*', senha, 'Admin')) onFechar(); else setErro(true) }}>
+        <h4>Entrar como admin</h4>
         <p className="sub">O admin pode abrir ordens de serviço, registrar em qualquer local e liberar locais concluídos.</p>
         <input type="password" autoFocus value={senha} onChange={e => { setSenha(e.target.value); setErro(false) }} placeholder="Senha" />
-        {erro && <div className="aviso-erro">Senha incorreta.</div>}
-        <div className="dica-demo">Demonstração: senha <code>admin</code>.</div>
+        {erro && <p className="aviso-erro">Senha incorreta.</p>}
+        <p className="dica-demo">Demonstração: a senha é <b>admin</b>.</p>
         <div className="acoes"><button className="btn pri">Entrar</button><button type="button" className="btn" onClick={onFechar}>Cancelar</button></div>
       </form>
     </div>
@@ -71,20 +72,21 @@ export default function App() {
   return (
     <div className="app">
       <header className="barra-topo">
-        <b className="marca">Oficina 3D</b>
+        <b className="marca">Oficina<span>3D</span></b>
         <nav className="abas">
-          <button className={rota === 'oficina' ? 'on' : ''} onClick={() => ir('oficina')}>🏭 Oficina</button>
-          <button className={rota === 'dashboard' ? 'on' : ''} onClick={() => ir('dashboard')}>📊 Dashboard</button>
-          <button className={rota === 'galeria' ? 'on' : ''} onClick={() => ir('galeria')}>🧩 Galeria</button>
+          <button className={rota === 'oficina' ? 'on' : ''} onClick={() => ir('oficina')}>Oficina</button>
+          <button className={rota === 'dashboard' ? 'on' : ''} onClick={() => ir('dashboard')}>Painel<span className="so-pc"> geral</span></button>
+          <button className={rota === 'galeria' ? 'on' : ''} onClick={() => ir('galeria')}>Modelos</button>
         </nav>
-        <span className="demo" title="Dados de exemplo e senhas de demonstração, guardados só neste navegador"><span className="so-pc">Versão de </span>demonstração</span>
-        {admin ? <button className="btn" onClick={() => sair('*')}>👤 <span className="so-pc">Admin · </span>sair</button> : <button className="btn" onClick={() => setLoginAdmin(true)}>👤 <span className="so-pc">Entrar como </span>admin</button>}
+        <span className="demo" title="Dados de exemplo e senhas de demonstração, guardados só neste navegador">Demonstração</span>
+        {admin ? <button className="btn topo-btn" onClick={() => sair('*')}><Icone n="pessoa" t={16} /> <span className="so-pc">Admin, </span>sair</button>
+          : <button className="btn topo-btn" onClick={() => setLoginAdmin(true)}><Icone n="pessoa" t={16} /> <span className="so-pc">Entrar como </span>admin</button>}
         <details className="menu">
-          <summary className="btn">⋯<span className="so-pc"> Dados</span></summary>
+          <summary className="btn topo-btn" aria-label="Dados"><Icone n="menu" t={16} /><span className="so-pc"> Dados</span></summary>
           <div className="menu-itens">
-            <button className="btn" onClick={baixar}>⬇ Exportar (JSON)</button>
-            <button className="btn" onClick={carregar}>⬆ Importar (JSON)</button>
-            <button className="btn" onClick={() => confirm('Apagar os registros e voltar aos dados de exemplo?') && restaurarExemplo()}>↺ Restaurar exemplo</button>
+            <button className="btn" onClick={baixar}><Icone n="baixar" t={16} /> Exportar dados</button>
+            <button className="btn" onClick={carregar}><Icone n="subir" t={16} /> Importar dados</button>
+            <button className="btn" onClick={() => confirm('Apagar os registros feitos e voltar aos dados de exemplo?') && restaurarExemplo()}><Icone n="desfazer" t={16} /> Restaurar exemplo</button>
           </div>
         </details>
       </header>
@@ -94,9 +96,9 @@ export default function App() {
           <div className="oficina">
             <Cena sel={sel} onSel={selecionar} geral={geral} />
             <div className="flutua-topo">
-              <button className="btn" onClick={() => { selecionar(null); setGeral(g => g + 1) }}>⌂ Visão geral</button>
+              <button className="btn" onClick={() => { selecionar(null); setGeral(g => g + 1) }}><Icone n="casa" t={16} /> Visão geral</button>
               <select className="btn" value={sel ?? ''} onChange={e => selecionar(e.target.value || null)}>
-                <option value="">Ir para…</option>
+                <option value="">Ir para um local</option>
                 {LOCAIS.map(l => <option key={l.id} value={l.id}>{l.tipo === 'baia' ? `Baia ${l.rotulo}` : l.nome}</option>)}
               </select>
             </div>

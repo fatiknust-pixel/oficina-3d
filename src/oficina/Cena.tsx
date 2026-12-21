@@ -14,7 +14,19 @@ const CX = LARGURA / 2, CZ = PROFUNDIDADE / 2
 for (const m of new Set(['carrinho', ...LOCAIS.map(l => l.modelo)])) useGLTF.preload(urlModelo(m))
 
 // texto pintado no chão (desenhado num canvas)
+// redesenha quando a fonte Barlow Condensed terminar de carregar
+let fonteOk: Promise<unknown> | null = null
+function useFonte() {
+  const [ok, setOk] = useState(false)
+  useEffect(() => {
+    fonteOk ??= document.fonts.load("700 40px 'Barlow Condensed'")
+    fonteOk.then(() => setOk(true), () => setOk(true))
+  }, [])
+  return ok
+}
+
 function TextoChao({ texto, x, z, larg, alt, rot = 0, cor = '#ffffff', fundo }: { texto: string; x: number; z: number; larg: number; alt: number; rot?: number; cor?: string; fundo?: string }) {
+  const fonte = useFonte()
   const tex = useMemo(() => {
     const cv = document.createElement('canvas')
     const esc = 64
@@ -24,14 +36,14 @@ function TextoChao({ texto, x, z, larg, alt, rot = 0, cor = '#ffffff', fundo }: 
     c.fillStyle = cor
     c.textAlign = 'center'; c.textBaseline = 'middle'
     let fs = cv.height * 0.72
-    c.font = `800 ${fs}px system-ui, sans-serif`
-    while (c.measureText(texto).width > cv.width * 0.94 && fs > 6) { fs -= 2; c.font = `800 ${fs}px system-ui, sans-serif` }
+    c.font = `700 ${fs}px 'Barlow Condensed', system-ui, sans-serif`
+    while (c.measureText(texto).width > cv.width * 0.94 && fs > 6) { fs -= 2; c.font = `700 ${fs}px 'Barlow Condensed', system-ui, sans-serif` }
     c.fillText(texto, cv.width / 2, cv.height / 2 + fs * 0.04)
     const t = new THREE.CanvasTexture(cv)
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 4
     return t
-  }, [texto, larg, alt, cor, fundo])
+  }, [texto, larg, alt, cor, fundo, fonte])
   return (
     <mesh position={[x, 0.02, z]} rotation={[-Math.PI / 2, 0, rot]} raycast={() => null}>
       <planeGeometry args={[larg, alt]} />
@@ -155,7 +167,8 @@ export default function Cena({ sel, onSel, geral }: { sel: string | null; onSel:
 
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 55, 40], fov: 45, near: 0.5, far: 400 }} onPointerMissed={() => onSel(null)}>
-      <color attach="background" args={['#1a2230']} />
+      <color attach="background" args={['#d5d6d2']} />
+      <fog attach="fog" args={['#d5d6d2', 90, 190]} />
       <hemisphereLight args={['#ffffff', '#6b7280', 1.25]} />
       <directionalLight position={[20, 40, 25]} intensity={1.5} />
       <directionalLight position={[-25, 20, -15]} intensity={0.5} />
@@ -215,8 +228,7 @@ export default function Cena({ sel, onSel, geral }: { sel: string | null; onSel:
           const alt = l.tipo === 'baia' ? 4.6 : 3
           return (
             <Html key={`h${l.id}`} position={[l.x, alt, l.tipo === 'baia' ? l.z + 2.5 : l.z]} center zIndexRange={[5, 0]}>
-              <button className={`etq${sel === l.id ? ' on' : ''}`} style={{ borderColor: COR_STATUS[i.status] }} ref={el => pararClique(el, () => onSel(l.id))}>
-                <i style={{ background: COR_STATUS[i.status] }} />
+              <button className={`etq${sel === l.id ? ' on' : ''}`} style={{ ['--st' as string]: COR_STATUS[i.status] }} ref={el => pararClique(el, () => onSel(l.id))}>
                 {l.tipo === 'baia' ? l.rotulo.slice(0, 2) : l.rotulo.replace('Bancada ', 'B')}
                 {i.ocupado && i.status !== 'livre' && <small>{Math.round(i.p * 100)}%</small>}
               </button>

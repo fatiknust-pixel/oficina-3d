@@ -1,177 +1,235 @@
-import { useMemo, useState } from 'react'
-import { LOCAIS, type TipoLocal } from './dados/oficina'
-import { SERVICOS, servicoPorId } from './dados/servicos'
-import { COR_STATUS, NOME_STATUS, FUNCIONARIOS, useDados, osDoLocal, statusOS, progresso, dataHora, duracao, type Status } from './dados/armazem'
+import { useMemo, useState, type ReactNode } from 'react'
+import { LOCAIS, type Local, type TipoLocal } from './dados/oficina'
+import { SERVICOS } from './dados/servicos'
+import { COR_STATUS, NOME_STATUS, FUNCIONARIOS, useDados, osDoLocal, statusOS, progresso, dataHora, duracao, type Status, type OS, type Registro, type Dados } from './dados/armazem'
 import { ItemHistorico } from './oficina/Painel'
+import Icone from './Icone'
 
-const TIPOS: Record<TipoLocal, string> = { baia: 'Baias', bancada: 'Bancadas', maquina: 'Máquinas' }
 const ORDEM: Status[] = ['atrasado', 'atencao', 'no-prazo', 'concluido', 'livre']
+type Linha = { l: Local; o?: OS; st: { status: Status; motivo: string }; p: number; regs: Registro[] }
+
+// Seção que abre e fecha: título à esquerda, resumo curto à direita
+function Secao({ titulo, resumo, aberta, children }: { titulo: string; resumo?: ReactNode; aberta?: boolean; children: ReactNode }) {
+  return (
+    <details className="secao" open={aberta}>
+      <summary>
+        <Icone n="seta" t={16} />
+        <span className="s-tit">{titulo}</span>
+        {resumo && <span className="s-res">{resumo}</span>}
+      </summary>
+      <div className="s-corpo">{children}</div>
+    </details>
+  )
+}
+
+// Linha de um serviço: compacta; ao tocar, mostra etapas e os últimos registros
+function LinhaServico({ x, agora, onAbrir, onFoto }: { x: Linha; agora: number; onAbrir: (id: string) => void; onFoto: (s: string) => void }) {
+  const { l, o, st, p, regs } = x
+  const ult = regs[regs.length - 1]
+  return (
+    <details className="lin" style={{ ['--st' as string]: COR_STATUS[st.status] }}>
+      <summary>
+        <span className="lin-local">{l.nome}</span>
+        <span className="lin-serv">{o ? o.titulo : 'Livre'}<small>{o ? o.alvo : ''}</small></span>
+        <span className="lin-resp">{o?.responsavel ?? ''}</span>
+        <span className="lin-prog">{o && <><span className="trilho"><i style={{ width: `${p * 100}%` }} /></span><b>{Math.round(p * 100)}%</b></>}</span>
+        <span className="lin-st">{NOME_STATUS[st.status]}<small>{o ? st.motivo : ''}</small></span>
+      </summary>
+      {o && (
+        <div className="lin-det">
+          <div className="det-col">
+            <p className="det-meta">
+              <span>Processo <b>{o.codigo}</b></span>
+              <span>Cliente <b>{o.cliente}</b></span>
+              <span>Prazo <b>{dataHora(o.prazo)}</b></span>
+              {o.equipe.length > 0 && <span>Equipe <b>{o.equipe.join(', ')}</b></span>}
+              {o.pecas && <span>Peças <b>{o.pecas.feitas} de {o.pecas.total}</b></span>}
+            </p>
+            <ol className="det-etapas">
+              {o.etapas.map((e, i) => (
+                <li key={i} className={`e-${e.estado}`}>
+                  <Icone n={e.estado === 'feita' ? 'check' : e.estado === 'nao-feita' ? 'x' : 'seta'} t={14} />
+                  <span>{e.texto}{e.nota && <small>{e.nota}</small>}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="det-col">
+            <ul className="historico">{regs.slice(-3).reverse().map(r => <ItemHistorico key={r.id} r={r} onFoto={onFoto} />)}</ul>
+            {ult && <p className="sub">Último registro há {duracao(agora - +new Date(ult.em))}</p>}
+            <button className="btn" onClick={() => onAbrir(l.id)}>Ver na oficina</button>
+          </div>
+        </div>
+      )}
+      {!o && <div className="lin-det"><button className="btn" onClick={() => onAbrir(l.id)}>Ver na oficina</button></div>}
+    </details>
+  )
+}
+
+function Lista({ linhas, agora, onAbrir, onFoto, vazio }: { linhas: Linha[]; agora: number; onAbrir: (id: string) => void; onFoto: (s: string) => void; vazio: string }) {
+  if (!linhas.length) return <p className="vazio">{vazio}</p>
+  return (
+    <div className="lista-serv">
+      <div className="lin-cab"><span>Local</span><span>Serviço</span><span>Responsável</span><span>Progresso</span><span>Situação</span></div>
+      {linhas.map(x => <LinhaServico key={x.l.id} x={x} agora={agora} onAbrir={onAbrir} onFoto={onFoto} />)}
+    </div>
+  )
+}
+
+function montar(d: Dados, agora: number): Linha[] {
+  return LOCAIS.map(l => {
+    const o = osDoLocal(d, l.id)
+    return { l, o, st: statusOS(o, d.registros, agora), p: o ? progresso(o) : 0, regs: o ? d.registros.filter(r => r.os === o.codigo) : [] }
+  })
+}
 
 export default function Dashboard({ onAbrir, onFoto }: { onAbrir: (id: string) => void; onFoto: (s: string) => void }) {
   const dados = useDados()
   const agora = Date.now()
-  const [tipo, setTipo] = useState<TipoLocal | ''>('')
   const [status, setStatus] = useState<Status | ''>('')
+  const [tipo, setTipo] = useState<TipoLocal | ''>('')
   const [pessoa, setPessoa] = useState('')
   const [busca, setBusca] = useState('')
-  const [periodo, setPeriodo] = useState(24) // horas da linha do tempo
+  const [maisReg, setMaisReg] = useState(8)
+  const todas = useMemo(() => montar(dados, agora), [dados])
 
-  const linhas = useMemo(() => LOCAIS.map(l => {
-    const o = osDoLocal(dados, l.id)
-    const st = statusOS(o, dados.registros, agora)
-    const regs = o ? dados.registros.filter(r => r.os === o.codigo) : []
-    const ult = regs[regs.length - 1]
-    return { l, o, st, p: o ? progresso(o) : 0, ult }
-  }), [dados])
+  const filtro = (x: Linha) =>
+    (!status || x.st.status === status) && (!tipo || x.l.tipo === tipo) &&
+    (!pessoa || x.o?.responsavel === pessoa || !!x.o?.equipe.includes(pessoa) || x.regs.some(r => r.quem === pessoa)) &&
+    (!busca || `${x.l.nome} ${x.o?.codigo ?? ''} ${x.o?.titulo ?? ''} ${x.o?.alvo ?? ''} ${x.o?.cliente ?? ''}`.toLowerCase().includes(busca.toLowerCase()))
+  const ordenar = (a: Linha, b: Linha) => ORDEM.indexOf(a.st.status) - ORDEM.indexOf(b.st.status) || (a.o ? +new Date(a.o.prazo) : 0) - (b.o ? +new Date(b.o.prazo) : 0)
+  const vis = todas.filter(filtro).sort(ordenar)
+  const atencao = vis.filter(x => x.st.status === 'atrasado' || x.st.status === 'atencao')
+  const conta = (s: Status) => todas.filter(x => x.st.status === s).length
+  const ativos = todas.filter(x => x.o && !x.o.concluida)
+  const filtrando = !!(status || tipo || pessoa || busca)
 
-  const filtradas = linhas
-    .filter(x => !tipo || x.l.tipo === tipo)
-    .filter(x => !status || x.st.status === status)
-    .filter(x => !pessoa || x.o?.responsavel === pessoa || x.o?.equipe.includes(pessoa) || dados.registros.some(r => r.os === x.o?.codigo && r.quem === pessoa))
-    .filter(x => !busca || `${x.l.nome} ${x.o?.codigo ?? ''} ${x.o?.titulo ?? ''} ${x.o?.alvo ?? ''} ${x.o?.cliente ?? ''}`.toLowerCase().includes(busca.toLowerCase()))
-    .sort((a, b) => ORDEM.indexOf(a.st.status) - ORDEM.indexOf(b.st.status) || a.l.nome.localeCompare(b.l.nome))
-
-  const ativos = linhas.filter(x => x.o && !x.o.concluida)
-  const conta = (s: Status) => linhas.filter(x => x.st.status === s).length
-  const baias = linhas.filter(x => x.l.tipo === 'baia')
+  const baias = todas.filter(x => x.l.tipo === 'baia')
   const ocupadas = baias.filter(x => x.o).length
-  const media = ativos.length ? ativos.reduce((s, x) => s + x.p, 0) / ativos.length : 0
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
-  const relHoje = dados.registros.filter(r => r.tipo === 'relatorio' && +new Date(r.em) >= +hoje).length
 
-  // tempo médio por serviço (histórico) x tempo previsto
   const tempos = SERVICOS.map(s => {
     const h = dados.historico.filter(x => x.servico === s.id)
     return { s, media: h.length ? h.reduce((a, x) => a + x.horas, 0) / h.length : 0, n: h.length }
   }).filter(x => x.n > 0)
-  const maxT = Math.max(...tempos.map(t => Math.max(t.media, t.s.horas)))
+  const maxT = Math.max(1, ...tempos.map(t => Math.max(t.media, t.s.horas)))
+  const acima = tempos.filter(t => t.media > t.s.horas * 1.1).length
 
-  // produtividade das máquinas
-  const maquinas = linhas.filter(x => x.l.tipo === 'maquina').map(x => {
-    const hist = dados.historico.filter(h => h.local === x.l.id)
-    return { ...x, concluidos: hist.length, horas: hist.reduce((a, h) => a + h.horas, 0), emUso: x.o && !x.o.concluida ? (agora - +new Date(x.o.inicio)) / 3600e3 : 0 }
-  })
-
-  // por montador
+  const maquinas = todas.filter(x => x.l.tipo === 'maquina')
   const pessoas = FUNCIONARIOS.map(f => {
     const regs = dados.registros.filter(r => r.quem === f)
-    const ult = regs[regs.length - 1]
-    const os = ativos.filter(x => x.o!.responsavel === f || x.o!.equipe.includes(f))
-    const etapasHoje = regs.filter(r => r.tipo === 'etapa' && +new Date(r.em) >= +hoje).length
-    return { f, ult, os, etapasHoje, rel: regs.filter(r => r.tipo === 'relatorio').length }
+    return { f, ult: regs[regs.length - 1], os: ativos.filter(x => x.o!.responsavel === f || x.o!.equipe.includes(f)), hoje: regs.filter(r => +new Date(r.em) >= +hoje).length }
   }).filter(p => p.ult || p.os.length)
 
-  const tl = dados.registros
-    .filter(r => +new Date(r.em) >= agora - periodo * 3600e3)
-    .filter(r => !pessoa || r.quem === pessoa)
-    .filter(r => !tipo || LOCAIS.find(l => l.id === r.local)?.tipo === tipo)
-    .slice().reverse().slice(0, 60)
+  const regs = dados.registros.filter(r => (!pessoa || r.quem === pessoa) && (!tipo || LOCAIS.find(l => l.id === r.local)?.tipo === tipo)).slice().reverse()
 
   return (
     <div className="dash">
-      <div className="d-filtros">
-        <input className="busca" placeholder="Buscar OS, veículo, cliente…" value={busca} onChange={e => setBusca(e.target.value)} />
-        <select value={tipo} onChange={e => setTipo(e.target.value as TipoLocal | '')}><option value="">Todos os locais</option>{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <select value={status} onChange={e => setStatus(e.target.value as Status | '')}><option value="">Todos os status</option>{ORDEM.map(s => <option key={s} value={s}>{NOME_STATUS[s]}</option>)}</select>
-        <select value={pessoa} onChange={e => setPessoa(e.target.value)}><option value="">Todos os montadores</option>{FUNCIONARIOS.map(f => <option key={f}>{f}</option>)}</select>
+      <div className="d-topo">
+        <h1>Situação da oficina</h1>
+        <p className="d-frase">
+          {ativos.length} serviços em andamento, {ocupadas} de {baias.length} baias ocupadas.
+          {conta('atrasado') + conta('atencao') > 0 ? ` ${conta('atrasado') + conta('atencao')} pedem atenção.` : ' Nada pedindo atenção agora.'}
+        </p>
+        <div className="contadores" role="group" aria-label="Filtrar por situação">
+          {ORDEM.map(s => (
+            <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(status === s ? '' : s)} style={{ ['--st' as string]: COR_STATUS[s] }}>
+              <b>{conta(s)}</b><span>{NOME_STATUS[s]}</span>
+            </button>
+          ))}
+        </div>
+        <details className="filtros" open={filtrando}>
+          <summary><Icone n="filtro" t={16} /> Filtrar{filtrando ? ' (ativo)' : ''}</summary>
+          <div className="f-campos">
+            <input placeholder="Buscar processo, veículo ou cliente" value={busca} onChange={e => setBusca(e.target.value)} />
+            <select value={tipo} onChange={e => setTipo(e.target.value as TipoLocal | '')}><option value="">Baias, bancadas e máquinas</option><option value="baia">Só baias</option><option value="bancada">Só bancadas</option><option value="maquina">Só máquinas</option></select>
+            <select value={pessoa} onChange={e => setPessoa(e.target.value)}><option value="">Todos os montadores</option>{FUNCIONARIOS.map(f => <option key={f}>{f}</option>)}</select>
+            {filtrando && <button className="btn" onClick={() => { setStatus(''); setTipo(''); setPessoa(''); setBusca('') }}>Limpar filtros</button>}
+          </div>
+        </details>
       </div>
 
-      <div className="kpis">
-        <div className="kpi"><span>Em andamento</span><b>{ativos.length}</b></div>
-        <div className="kpi" style={{ borderColor: COR_STATUS.atrasado }}><span>Atrasados</span><b style={{ color: COR_STATUS.atrasado }}>{conta('atrasado')}</b></div>
-        <div className="kpi" style={{ borderColor: COR_STATUS.atencao }}><span>Atenção / parados</span><b style={{ color: COR_STATUS.atencao }}>{conta('atencao')}</b></div>
-        <div className="kpi"><span>Ocupação das baias</span><b>{ocupadas}/{baias.length}</b><small>{Math.round((ocupadas / baias.length) * 100)}%</small></div>
-        <div className="kpi"><span>Progresso médio</span><b>{Math.round(media * 100)}%</b></div>
-        <div className="kpi"><span>Relatórios hoje</span><b>{relHoje}</b></div>
-      </div>
+      {!filtrando && (
+        <Secao titulo="Precisa de atenção" resumo={atencao.length ? `${atencao.length} serviços` : 'nenhum'} aberta>
+          <Lista linhas={atencao} agora={agora} onAbrir={onAbrir} onFoto={onFoto} vazio="Nenhum serviço atrasado ou parado." />
+        </Secao>
+      )}
 
-      <section className="d-bloco largo">
-        <h3>Progresso por local <small>clique para ver no 3D</small></h3>
-        <div className="tabela">
-          <div className="t-cab"><span>Local</span><span>Serviço</span><span>Responsável</span><span>Progresso</span><span>Prazo</span><span>Último registro</span></div>
-          {filtradas.map(({ l, o, st, p, ult }) => (
-            <button key={l.id} className="t-lin" onClick={() => onAbrir(l.id)}>
-              <span><i className="pt" style={{ background: COR_STATUS[st.status] }} /><b>{l.nome}</b><small>{NOME_STATUS[st.status]}</small></span>
-              <span>{o ? <>{o.titulo}<small>{o.codigo} · {o.alvo}</small></> : <small>—</small>}</span>
-              <span>{o?.responsavel ?? '—'}</span>
-              <span>{o && <span className="barra"><i style={{ width: `${p * 100}%`, background: COR_STATUS[st.status] }} /><em>{Math.round(p * 100)}%</em></span>}</span>
-              <span>{o ? <>{dataHora(o.prazo)}<small>{st.motivo}</small></> : '—'}</span>
-              <span>{ult ? <>{ult.quem}<small>há {duracao(agora - +new Date(ult.em))} · {ult.texto.slice(0, 48)}</small></> : '—'}</span>
-            </button>
-          ))}
-          {filtradas.length === 0 && <p className="sub">Nada com esses filtros.</p>}
-        </div>
-      </section>
+      <Secao titulo={filtrando ? 'Resultado do filtro' : 'Todos os locais'} resumo={`${vis.length} locais`} aberta={filtrando}>
+        <Lista linhas={vis} agora={agora} onAbrir={onAbrir} onFoto={onFoto} vazio="Nenhum local com esses filtros." />
+      </Secao>
 
-      <section className="d-bloco">
-        <h3>Ocupação das baias</h3>
-        <div className="mapa-baias">
-          {baias.map(x => (
-            <button key={x.l.id} style={{ background: COR_STATUS[x.st.status] }} onClick={() => onAbrir(x.l.id)} title={`${x.l.nome}: ${NOME_STATUS[x.st.status]}`}>
-              {x.l.rotulo.slice(0, 2)}<small>{x.o ? `${Math.round(x.p * 100)}%` : 'livre'}</small>
-            </button>
-          ))}
-        </div>
-        <div className="legenda-st">{ORDEM.map(s => <span key={s}><i style={{ background: COR_STATUS[s] }} />{NOME_STATUS[s]} ({conta(s)})</span>)}</div>
-      </section>
-
-      <section className="d-bloco">
-        <h3>Tempo médio por serviço <small>horas · realizado x previsto</small></h3>
-        <ul className="barras">
-          {tempos.map(t => (
-            <li key={t.s.id}>
-              <span className="rot">{t.s.nome}</span>
-              <span className="trilho">
-                <i style={{ width: `${(t.media / maxT) * 100}%`, background: t.media > t.s.horas * 1.1 ? COR_STATUS.atencao : COR_STATUS['no-prazo'] }} />
-                <b className="meta" style={{ left: `${(t.s.horas / maxT) * 100}%` }} title={`previsto ${t.s.horas} h`} />
-              </span>
-              <span className="val">{t.media.toFixed(1)} h <small>/ {t.s.horas}</small></span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="d-bloco">
-        <h3>Produtividade das máquinas</h3>
-        <div className="maqs">
-          {maquinas.map(m => (
-            <button key={m.l.id} className="maq" onClick={() => onAbrir(m.l.id)}>
-              <b><i className="pt" style={{ background: COR_STATUS[m.st.status] }} />{m.l.nome}</b>
-              <span>{m.o ? `${m.o.titulo} · ${m.o.responsavel}` : 'Livre'}</span>
-              {m.o?.pecas && <span className="barra"><i style={{ width: `${(m.o.pecas.feitas / m.o.pecas.total) * 100}%`, background: COR_STATUS[m.st.status] }} /><em>{m.o.pecas.feitas}/{m.o.pecas.total} peças</em></span>}
-              <small>{m.emUso ? `em uso há ${duracao(m.emUso * 3600e3)} · ` : ''}{m.concluidos} serviços no histórico ({m.horas.toFixed(0)} h)</small>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="d-bloco">
-        <h3>Montadores</h3>
-        <ul className="pessoas">
-          {pessoas.map(p => (
-            <li key={p.f} className={pessoa === p.f ? 'on' : ''} onClick={() => setPessoa(pessoa === p.f ? '' : p.f)}>
-              <b>{p.f}</b>
-              <span>{p.os.map(x => x.l.nome).join(', ') || 'sem serviço ativo'}</span>
-              <small>{p.etapasHoje} etapas hoje · {p.rel} relatórios{p.ult ? ` · último registro há ${duracao(agora - +new Date(p.ult.em))}` : ''}</small>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="d-bloco largo">
-        <h3>Linha do tempo
-          <select value={periodo} onChange={e => setPeriodo(+e.target.value)}><option value={8}>últimas 8 h</option><option value={24}>últimas 24 h</option><option value={72}>últimos 3 dias</option><option value={720}>30 dias</option></select>
-        </h3>
-        <ul className="historico">
-          {tl.map(r => (
-            <div key={r.id} className="tl-item" onClick={() => onAbrir(r.local)}>
-              <ItemHistorico r={r} local onFoto={onFoto} />
-              <small className="tl-os">{r.os} · {servicoPorId(dados.os.find(o => o.codigo === r.os)?.servico ?? '')?.nome}</small>
+      <Secao titulo="Baias" resumo={`${ocupadas} de ${baias.length} ocupadas`}>
+        {/* mesma disposição da planta: fileira de cima e fileira de baixo, corredor secundário no meio */}
+        <div className="planta-mini">
+          {[0, 1].map(f => (
+            <div key={f} className="pm-fileira">
+              {baias.filter((_, k) => (f === 0 ? k < 6 : k >= 6)).map((x, k) => (
+                <button key={x.l.id} className={k === 3 ? 'pm-baia pm-depois' : 'pm-baia'} style={{ ['--st' as string]: COR_STATUS[x.st.status] }} onClick={() => onAbrir(x.l.id)} title={`${x.l.nome}: ${NOME_STATUS[x.st.status]}`}>
+                  <b>{x.l.rotulo.slice(0, 2)}</b>
+                  <span>{x.l.rotulo.slice(3)}</span>
+                  <small>{x.o ? `${Math.round(x.p * 100)}%` : 'livre'}</small>
+                </button>
+              ))}
             </div>
           ))}
-          {tl.length === 0 && <li className="sub">Nenhum registro no período.</li>}
+        </div>
+      </Secao>
+
+      <Secao titulo="Equipe" resumo={`${pessoas.length} pessoas com registros`}>
+        <ul className="equipe">
+          {pessoas.map(p => (
+            <li key={p.f}>
+              <button className={pessoa === p.f ? 'on' : ''} onClick={() => setPessoa(pessoa === p.f ? '' : p.f)}>
+                <b>{p.f}</b>
+                <span>{p.os.map(x => x.l.nome).join(', ') || 'Sem serviço ativo'}</span>
+                <small>{p.hoje} registros hoje{p.ult ? `, o último há ${duracao(agora - +new Date(p.ult.em))}` : ''}</small>
+              </button>
+            </li>
+          ))}
         </ul>
-      </section>
+      </Secao>
+
+      <Secao titulo="Máquinas" resumo={`${maquinas.filter(m => m.o && !m.o.concluida).length} de ${maquinas.length} em uso`}>
+        <ul className="maqs">
+          {maquinas.map(m => {
+            const hist = dados.historico.filter(h => h.local === m.l.id)
+            return (
+              <li key={m.l.id} style={{ ['--st' as string]: COR_STATUS[m.st.status] }}>
+                <button onClick={() => onAbrir(m.l.id)}>
+                  <b>{m.l.nome}</b>
+                  <span>{m.o ? `${m.o.titulo}, com ${m.o.responsavel}` : 'Livre'}</span>
+                  {m.o?.pecas && <span className="trilho"><i style={{ width: `${(m.o.pecas.feitas / m.o.pecas.total) * 100}%` }} /></span>}
+                  <small>{m.o?.pecas ? `${m.o.pecas.feitas} de ${m.o.pecas.total} peças prontas. ` : ''}{hist.length} serviços anteriores, {hist.reduce((a, h) => a + h.horas, 0).toFixed(0)} h de uso</small>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </Secao>
+
+      <Secao titulo="Tempo por serviço" resumo={acima ? `${acima} acima do previsto` : 'dentro do previsto'}>
+        <p className="sub">Média dos serviços já concluídos. A marca escura é o tempo previsto.</p>
+        <ul className="tempos">
+          {tempos.map(t => (
+            <li key={t.s.id}>
+              <span className="t-nome">{t.s.nome}</span>
+              <span className="t-barra">
+                <i style={{ width: `${(t.media / maxT) * 100}%`, background: t.media > t.s.horas * 1.1 ? COR_STATUS.atencao : COR_STATUS['no-prazo'] }} />
+                <b style={{ left: `${(t.s.horas / maxT) * 100}%` }} />
+              </span>
+              <span className="t-val">{t.media.toFixed(1)} h</span>
+            </li>
+          ))}
+        </ul>
+      </Secao>
+
+      <Secao titulo="Registros recentes" resumo={regs[0] ? `último há ${duracao(agora - +new Date(regs[0].em))}` : undefined}>
+        <ul className="historico">
+          {regs.slice(0, maisReg).map(r => <ItemHistorico key={r.id} r={r} local onFoto={onFoto} onAbrir={onAbrir} />)}
+        </ul>
+        {regs.length > maisReg && <button className="btn" onClick={() => setMaisReg(n => n + 15)}>Mostrar mais</button>}
+      </Secao>
     </div>
   )
 }
