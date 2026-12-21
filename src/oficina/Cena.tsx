@@ -229,7 +229,9 @@ export default function Cena({ sel, onSel, geral }: { sel: string | null; onSel:
           return (
             <Html key={`h${l.id}`} position={[l.x, alt, l.tipo === 'baia' ? l.z + 2.5 : l.z]} center zIndexRange={[5, 0]}>
               <button className={`etq${sel === l.id ? ' on' : ''}`} style={{ ['--st' as string]: COR_STATUS[i.status] }} ref={el => pararClique(el, () => onSel(l.id))}>
-                {l.tipo === 'baia' ? l.rotulo.slice(0, 2) : l.rotulo.replace('Bancada ', 'B')}
+                {l.tipo === 'baia' ? l.rotulo.slice(0, 2) : l.tipo === 'bancada' ? l.rotulo.replace('Bancada ', 'B') : (
+                  <><span className="longo">{l.rotulo}</span><span className="curto">{l.rotulo.replace('Torno manual', 'Torno').replace('Torno CNC', 'CNC').replace('Fresa CNC ', 'Fresa ')}</span></>
+                )}
                 {i.ocupado && i.status !== 'livre' && <small>{Math.round(i.p * 100)}%</small>}
               </button>
             </Html>
