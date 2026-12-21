@@ -42,8 +42,8 @@ function Enquadrar({ item, dir, n }: { item: ItemCatalogo; dir: [number, number,
   return null
 }
 
-function Visor({ item, cor, sel, girar, dir, n, onClick }: { item: ItemCatalogo; cor?: string; sel: boolean; girar: boolean; dir: [number, number, number]; n: number; onClick?: () => void }) {
-  const C = item.Comp!
+function Visor({ item, cor, sel, girar, dir, n, onClick, geo }: { geo?: boolean; item: ItemCatalogo; cor?: string; sel: boolean; girar: boolean; dir: [number, number, number]; n: number; onClick?: () => void }) {
+  const C = geo && item.Geo ? item.Geo : item.Comp
   return (
     <Canvas dpr={[1, 2]} camera={{ fov: 35, position: [8, 5, 8] }} gl={{ preserveDrawingBuffer: true }}>
       <color attach="background" args={['#eef1f4']} />
@@ -65,7 +65,8 @@ export default function Galeria() {
   const [vista, setVista] = useState(VISTAS[5])
   const [n, setN] = useState(0)
   const [modo, setModo] = useState<'giro' | 'vistas'>(() => (location.hash.includes('vistas') ? 'vistas' : 'giro'))
-  useEffect(() => { setCor(item.cores?.[0].cor) }, [item])
+  const [geo, setGeo] = useState(false)
+  useEffect(() => { setCor(undefined) }, [item])
 
   return (
     <div className="galeria">
@@ -75,8 +76,8 @@ export default function Galeria() {
           <section key={g}>
             <h3>{g}</h3>
             {CATALOGO.filter(c => c.grupo === g).map(c => (
-              <button key={c.id} className={`gal-item${c.id === item.id ? ' on' : ''}`} disabled={!c.Comp} onClick={() => setId(c.id)}>
-                {c.nome}{!c.Comp && <small>em breve</small>}
+              <button key={c.id} className={`gal-item${c.id === item.id ? ' on' : ''}`} onClick={() => setId(c.id)}>
+                {c.nome}
               </button>
             ))}
           </section>
@@ -91,18 +92,20 @@ export default function Galeria() {
           </div>
           {item.cores && (
             <div className="cores">
+              <button title="Cor original" className={`bolinha original${cor === undefined ? ' on' : ''}`} onClick={() => setCor(undefined)} />
               {item.cores.map(c => (
                 <button key={c.cor} title={c.nome} className={`bolinha${cor === c.cor ? ' on' : ''}`} style={{ background: c.cor }} onClick={() => setCor(c.cor)} />
               ))}
             </div>
           )}
+          {item.Geo && <label className="chk"><input type="checkbox" checked={geo} onChange={e => setGeo(e.target.checked)} /> modelo geométrico</label>}
           <label className="chk"><input type="checkbox" checked={sel} onChange={e => setSel(e.target.checked)} /> selecionado</label>
         </div>
 
         {modo === 'giro' ? (
           <>
             <div className="gal-visor">
-              <Visor item={item} cor={cor} sel={sel} girar={girar} dir={vista.dir} n={n} onClick={() => setSel(s => !s)} />
+              <Visor geo={geo} item={item} cor={cor} sel={sel} girar={girar} dir={vista.dir} n={n} onClick={() => setSel(s => !s)} />
             </div>
             <div className="gal-barra baixo">
               <button className={`btn${girar ? ' on' : ''}`} onClick={() => setGirar(g => !g)}>{girar ? '⏸ Parar' : '▶ Girar'}</button>
@@ -110,7 +113,7 @@ export default function Galeria() {
                 <button key={v.id} className="btn" onClick={() => { setGirar(false); setVista(v); setN(k => k + 1) }}>{v.nome}</button>
               ))}
             </div>
-            {item.medidas && (
+            {(
               <p className="gal-info">
                 {item.nome} · {item.medidas.comprimento.toFixed(2)} × {item.medidas.largura.toFixed(2)} × {item.medidas.altura.toFixed(2)} m (comp. × larg. × alt.) · toque no modelo para selecionar
               </p>
@@ -120,7 +123,7 @@ export default function Galeria() {
           <div className="gal-grade">
             {VISTAS.map(v => (
               <figure key={v.id} className={v.id === 'topo' ? 'largo' : ''}>
-                <Visor item={item} cor={cor} sel={sel} girar={false} dir={v.dir} n={0} />
+                <Visor geo={geo} item={item} cor={cor} sel={sel} girar={false} dir={v.dir} n={0} />
                 <figcaption>{v.nome}</figcaption>
               </figure>
             ))}
