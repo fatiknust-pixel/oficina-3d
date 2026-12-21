@@ -42,3 +42,161 @@ html, body, #root { margin: 0; height: 100%; height: 100dvh; background: var(--b
   .gal-grade { grid-auto-rows: minmax(150px, 24vh) }
 }
 .bolinha.original { background: conic-gradient(#e8ebee 0 25%, #1f3fa8 0 50%, #b5121b 0 75%, #f07c12 0) }
+
+/* ---------- casca do app ---------- */
+.barra-topo { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: var(--painel); border-bottom: 1px solid var(--linha); flex-wrap: wrap }
+.marca { font-size: 16px; margin-right: 4px }
+.abas { display: flex; gap: 4px }
+.abas button { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--suave); cursor: pointer; font-size: 14px }
+.abas button.on { background: #2f4a6e; color: var(--txt); border-color: var(--azul) }
+.demo { margin-left: auto; font-size: 11px; font-weight: 700; color: #10151c; background: #e6c229; padding: 3px 8px; border-radius: 999px }
+.conteudo { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column }
+.btn.pri { background: #2f5fa8; border-color: #4f86d8 }
+.btn.ok { background: #2c7a42; border-color: #3fae5a }
+.btn.largo { width: 100% }
+.lnk { background: none; border: 0; color: #7fb4ff; cursor: pointer; padding: 0; font-size: 13px }
+.menu { position: relative }
+.menu summary { list-style: none; display: inline-flex; align-items: center }
+.menu summary::-webkit-details-marker { display: none }
+.menu-itens { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; gap: 6px; padding: 8px; min-width: 190px; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; box-shadow: 0 8px 24px #0009 }
+.sub { color: var(--suave); font-size: 13px; margin: 2px 0 }
+.modal { position: fixed; inset: 0; z-index: 30; background: #000a; display: grid; place-items: center; padding: 16px }
+.modal .caixa { width: min(360px, 100%); background: var(--painel) }
+.lightbox { position: fixed; z-index: 40; inset: 0; background: #000d; display: grid; place-items: center; padding: 16px; cursor: zoom-out }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px }
+
+/* ---------- oficina 3D ---------- */
+.oficina { position: relative; flex: 1; min-height: 0 }
+.oficina canvas { position: absolute; inset: 0; touch-action: none }
+.flutua-topo { position: absolute; z-index: 4; top: 8px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap }
+.flutua-topo .btn { background: #171f29e6; backdrop-filter: blur(6px) }
+.legenda { position: absolute; z-index: 2; left: 10px; bottom: 8px; display: flex; gap: 4px 12px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; background: #10151cd9; border: 1px solid #243040; font-size: 12px; pointer-events: none }
+.legenda span, .legenda-st span { display: inline-flex; align-items: center; gap: 6px }
+.legenda i, .legenda-st i, .pt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto }
+.etq { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; border: 2px solid; background: #10151cdd; color: #fff; font: 700 11px system-ui, sans-serif; cursor: pointer; white-space: nowrap; user-select: none }
+.etq i { width: 8px; height: 8px; border-radius: 50% }
+.etq small { font-weight: 500; color: #c9d6e3 }
+.etq.on { background: #2f4a6e; transform: scale(1.15) }
+
+.painel { position: absolute; z-index: 6; right: 10px; top: 8px; bottom: 8px; width: 380px; overflow-y: auto; background: #171f29f2; border: 1px solid var(--linha); border-radius: 14px; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 8px; backdrop-filter: blur(8px) }
+.painel .x { position: sticky; top: 0; align-self: flex-end; margin-bottom: -36px; z-index: 2; width: 34px; height: 34px; background: #000a; border: 0; color: #fff; font-size: 20px; cursor: pointer; border-radius: 8px }
+.p-cab { display: grid; gap: 4px; padding-right: 40px }
+.p-cab .tipo { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave) }
+.p-cab h2 { margin: 0; font-size: 20px }
+.p-cab h2 small { font-size: 14px; color: var(--suave); font-weight: 500 }
+.chip-st { width: fit-content; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #10151c }
+.motivo { font-size: 12px; color: #c7d3df }
+.painel h3 { margin: 8px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave) }
+.grade-dados { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px }
+.grade-dados > span { color: var(--suave) }
+.grade-dados small { color: var(--suave); font-weight: 400 }
+.cod { font-family: ui-monospace, monospace; color: #9ccfff }
+.prog { position: relative; height: 22px; border-radius: 8px; background: #0e141b; border: 1px solid var(--linha); overflow: hidden }
+.prog > div { height: 100%; transition: width .3s }
+.prog span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px #000 }
+.sessao { font-size: 13px; padding: 6px 8px; border-radius: 8px; background: #16301c; border: 1px solid #2f7a43 }
+.etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+.etapas li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: start; padding: 6px 8px; border-radius: 8px; background: #1d2733; font-size: 13px }
+.etapas li small { display: block; color: var(--suave); font-size: 11px; margin-top: 2px }
+.etapas .nota { color: #ffd9cf }
+.etapas .marca { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #4a5a6c; display: grid; place-items: center; font-weight: 800 }
+.et-feita .marca { background: var(--ok); border-color: var(--ok) }
+.et-feita > div { color: #b9c7d4 }
+.et-nao-feita { background: #3a2420 !important }
+.et-nao-feita .marca { background: var(--err); border-color: var(--err) }
+.et-acoes { display: flex; gap: 4px }
+.et-acoes button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--linha); background: #232f3f; color: inherit; cursor: pointer; font-size: 14px }
+.et-acoes button:hover { background: #2f4a6e }
+.acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; align-items: center }
+.caixa { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--linha); background: #1b2532 }
+.caixa label { display: grid; gap: 4px; font-size: 12px; color: var(--suave) }
+.caixa input, .caixa select, .caixa textarea, .inline input, .pecas input, .d-filtros select, .busca, select.btn { font: inherit; font-size: 14px; color: var(--txt); background: #0e141b; border: 1px solid var(--linha); border-radius: 8px; padding: 8px }
+.caixa label.arquivo, label.arquivo { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 8px 12px; border-radius: 10px; border: 1px dashed #4a5a6c; cursor: pointer; color: var(--txt); font-size: 13px }
+label.arquivo input { display: none }
+.inline { display: flex; gap: 6px; margin-top: 6px }
+.inline input { flex: 1; min-width: 0 }
+.pecas { display: inline-flex; gap: 6px; align-items: center; font-size: 13px }
+.pecas input { width: 70px; padding: 6px }
+.aviso-erro { color: #ffb4b4; font-size: 13px }
+.dica-demo { font-size: 12px; color: #fff1a8; background: #3a3414; border: 1px solid #8a7a1f; border-radius: 8px; padding: 6px 8px }
+.dica-demo code { font-weight: 700 }
+.mini { max-width: 160px; max-height: 110px; border-radius: 8px; margin-top: 4px; cursor: zoom-in; display: block }
+.fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: zoom-in }
+.docs { list-style: none; margin: 0; padding: 0; font-size: 13px; display: grid; gap: 4px }
+.docs a { color: #7fb4ff }
+.historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.hist { display: grid; grid-template-columns: 22px 1fr; gap: 6px; font-size: 13px; padding: 6px 8px; border-radius: 8px; background: #1d2733 }
+.hist .ic { text-align: center }
+.h-top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.h-top time, .h-top em { font-size: 11px; color: var(--suave); font-style: normal }
+.rel { font-size: 12px; margin-top: 3px; padding: 4px 6px; border-radius: 6px }
+.rel.ok { background: #16301c }
+.rel.nok { background: #3a2420 }
+.t-pausa, .t-conclusao { border-left: 3px solid var(--duv) }
+.t-relatorio { border-left: 3px solid var(--azul) }
+
+/* ---------- dashboard ---------- */
+.dash { flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; align-content: start }
+.d-filtros { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap }
+.d-filtros .busca { flex: 1; min-width: 200px; height: auto }
+.kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px }
+.kpi { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--painel); border: 1px solid var(--linha); border-left-width: 4px }
+.kpi span { font-size: 12px; color: var(--suave) }
+.kpi b { font-size: 26px }
+.kpi small { color: var(--suave) }
+.d-bloco { background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; padding: 12px; min-width: 0 }
+.d-bloco.largo { grid-column: 1 / -1 }
+.d-bloco h3 { margin: 0 0 10px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.d-bloco h3 small { font-weight: 400; color: var(--suave); font-size: 12px }
+.d-bloco h3 select { margin-left: auto; font-size: 12px; padding: 4px 6px; background: #0e141b; color: var(--txt); border: 1px solid var(--linha); border-radius: 8px }
+.tabela { display: grid; gap: 4px; overflow-x: auto }
+.t-cab, .t-lin { display: grid; grid-template-columns: 1.1fr 1.8fr 1fr 1fr 1.2fr 1.6fr; gap: 10px; align-items: center; min-width: 860px }
+.t-cab { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); padding: 0 10px }
+.t-lin { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: #1d2733; color: inherit; font: inherit; font-size: 13px; cursor: pointer }
+.t-lin:hover { border-color: var(--azul) }
+.t-lin > span { display: grid; gap: 2px; min-width: 0 }
+.t-lin > span:first-child { display: flex; gap: 6px; align-items: center; flex-wrap: wrap }
+.t-lin small { color: var(--suave); font-size: 11px; overflow: hidden; text-overflow: ellipsis }
+.barra { position: relative; display: block; height: 16px; border-radius: 6px; background: #0e141b; overflow: hidden }
+.barra i { display: block; height: 100% }
+.barra em { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-style: normal; font-weight: 700; text-shadow: 0 1px 2px #000 }
+.mapa-baias { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px }
+.mapa-baias button { aspect-ratio: 1 / 1.3; border: 0; border-radius: 8px; color: #10151c; font: 800 15px system-ui; cursor: pointer; display: grid; place-content: center; gap: 2px }
+.mapa-baias small { font-size: 10px; font-weight: 600 }
+.legenda-st { display: flex; gap: 6px 12px; flex-wrap: wrap; font-size: 12px; margin-top: 10px; color: var(--suave) }
+.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.barras li { display: grid; grid-template-columns: minmax(120px, 1.3fr) 2fr auto; gap: 8px; align-items: center; font-size: 12px }
+.barras .rot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.trilho { position: relative; height: 12px; background: #0e141b; border-radius: 6px }
+.trilho i { display: block; height: 100%; border-radius: 6px }
+.trilho .meta { position: absolute; top: -3px; width: 2px; height: 18px; background: #fff }
+.barras .val small { color: var(--suave) }
+.maqs { display: grid; gap: 6px }
+.maq { display: grid; gap: 4px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: #1d2733; color: inherit; font: inherit; font-size: 13px; cursor: pointer }
+.maq:hover { border-color: var(--azul) }
+.maq b { display: flex; gap: 6px; align-items: center }
+.maq small { color: var(--suave) }
+.pessoas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 360px; overflow-y: auto }
+.pessoas li { display: grid; gap: 1px; padding: 6px 10px; border-radius: 8px; background: #1d2733; font-size: 13px; cursor: pointer; border: 1px solid transparent }
+.pessoas li.on { border-color: var(--azul) }
+.pessoas span, .pessoas small { color: var(--suave); font-size: 12px }
+.tl-item { cursor: pointer; display: grid; gap: 2px }
+.tl-os { color: var(--suave); font-size: 11px; padding-left: 36px }
+
+@media (max-width: 760px) {
+  .barra-topo { gap: 6px }
+  .marca { display: none }
+  .abas button { padding: 0 8px; font-size: 13px }
+  .demo { order: 10; margin-left: 0 }
+  .painel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62%; border-radius: 16px 16px 0 0 }
+  .legenda { display: none }
+}
+@media (max-width: 760px) {
+  .so-pc { display: none }
+  .barra-topo { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-left: 6px; padding-right: 6px }
+  .barra-topo .btn, .abas button, .abas { flex: 0 0 auto; padding: 0 8px }
+  .abas { padding: 0 }
+  .demo { order: 0; margin-left: auto; font-size: 10px; flex: 0 0 auto }
+  .painel { max-height: 55% }
+}
