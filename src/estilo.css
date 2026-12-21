@@ -1,0 +1,43 @@
+:root { --bg: #10151c; --painel: #171f29; --linha: #2c3948; --txt: #e6edf5; --suave: #8fa3b8; --azul: #5a93e0; --acento: #ff8a00 }
+* { box-sizing: border-box }
+html, body, #root { margin: 0; height: 100%; height: 100dvh; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent }
+.app { height: 100%; display: flex; flex-direction: column; overflow: hidden }
+.rodape { flex: 0 0 auto; text-align: center; font-size: 11px; color: var(--suave); padding: 5px 0 calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha) }
+.btn { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linha); background: #232f3f; color: inherit; cursor: pointer; font-size: 13px; white-space: nowrap }
+.btn:hover, .btn.on { background: #2f4a6e; border-color: var(--azul) }
+
+/* ---------- galeria ---------- */
+.galeria { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px 1fr }
+.gal-lista { overflow-y: auto; padding: 12px; border-right: 1px solid var(--linha); background: var(--painel) }
+.gal-lista h1 { font-size: 16px; margin: 0 0 8px }
+.gal-lista h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 14px 0 6px }
+.gal-item { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 4px; border-radius: 8px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; font-size: 14px }
+.gal-item:hover:not(:disabled) { background: #232f3f }
+.gal-item.on { background: #2f4a6e; border-color: var(--azul) }
+.gal-item:disabled { opacity: .45; cursor: default }
+.gal-item small { font-size: 10px; color: var(--suave) }
+.gal-palco { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px }
+.gal-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.gal-barra.baixo { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none }
+.seg { display: inline-flex; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden }
+.seg button { height: 34px; padding: 0 12px; border: 0; background: #1b2532; color: inherit; cursor: pointer; font-size: 13px }
+.seg button.on { background: #2f4a6e }
+.cores { display: flex; gap: 6px }
+.bolinha { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #ffffff44; cursor: pointer }
+.bolinha.on { border-color: #fff; box-shadow: 0 0 0 2px var(--azul) }
+.chk { font-size: 13px; color: var(--suave); display: inline-flex; gap: 6px; align-items: center }
+.gal-visor { flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--linha) }
+.gal-info { margin: 0; font-size: 12px; color: var(--suave) }
+.gal-grade { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(180px, 30vh); gap: 8px }
+.gal-grade figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--linha) }
+.gal-grade figure.largo { grid-column: span 2 }
+.gal-grade figcaption { position: absolute; left: 8px; top: 6px; font-size: 12px; color: #334; font-weight: 600 }
+
+@media (max-width: 760px) {
+  .galeria { grid-template-columns: 1fr; grid-template-rows: auto 1fr }
+  .gal-lista { border-right: 0; border-bottom: 1px solid var(--linha); padding: 8px; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden }
+  .gal-lista h1, .gal-lista h3 { display: none }
+  .gal-lista section { display: contents }
+  .gal-item { width: auto; flex: 0 0 auto; margin: 0; white-space: nowrap; gap: 6px; border-color: var(--linha) }
+  .gal-grade { grid-auto-rows: minmax(150px, 24vh) }
+}
