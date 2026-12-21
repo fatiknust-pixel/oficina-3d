@@ -16,7 +16,7 @@
   --titulo: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
 * { box-sizing: border-box }
-html, body, #root { margin: 0; height: 100%; height: 100dvh; background: var(--concreto); color: var(--grafite); font: 400 15px/1.45 var(--texto); -webkit-tap-highlight-color: transparent }
+html, body, #root { margin: 0; overflow-x: hidden; max-width: 100vw; height: 100%; height: 100dvh; background: var(--concreto); color: var(--grafite); font: 400 15px/1.45 var(--texto); -webkit-tap-highlight-color: transparent }
 button, input, select, textarea { font: inherit; color: inherit }
 :focus-visible { outline: 2px solid var(--azul-claro); outline-offset: 2px }
 .ico { flex: 0 0 auto; vertical-align: -3px }
@@ -86,6 +86,7 @@ label.arquivo input { display: none }
 .etq small { font: 500 12px var(--texto); color: var(--suave) }
 .etq.on { background: var(--azul); color: #fff }
 .etq.on small { color: #c9d3df }
+.etq .curto { display: none }
 
 /* painel lateral = ficha da ordem de serviço */
 .painel { position: absolute; z-index: 6; right: 12px; top: 10px; bottom: 10px; width: 390px; overflow-y: auto; background: var(--branco); border-radius: 6px; border-top: 6px solid var(--st); box-shadow: 0 10px 40px #1f355038; padding: 14px 16px 24px }
@@ -257,8 +258,15 @@ details[open] > summary > .ico:first-child { transform: rotate(90deg) }
 @media (max-width: 760px) {
   .so-pc { display: none }
   .barra-topo { padding-left: 10px; padding-right: 10px; gap: 4px }
-  .marca { font-size: 19px; margin-right: 4px }
+  .marca { font-size: 18px; margin-right: 2px }
+  .barra-topo { padding-top: max(8px, env(safe-area-inset-top)) }
+  .abas { min-width: 0 }
   .abas button { padding: 0 7px; font-size: 16px }
+  .etq { font-size: 12px; padding: 1px 5px 1px 4px; border-left-width: 4px; gap: 3px }
+  .etq small { display: none }
+  .etq.on small { display: inline; font-size: 11px }
+  .etq .longo { display: none }
+  .etq .curto { display: inline }
   .demo { display: none }
   .topo-btn { padding: 0 9px; margin-left: auto }
   .menu .topo-btn { margin-left: 0 }
@@ -294,3 +302,5 @@ details[open] > summary > .ico:first-child { transform: rotate(90deg) }
   .gal-item { width: auto; flex: 0 0 auto; margin: 0; white-space: nowrap; border: 1px solid var(--fio) }
   .gal-grade { grid-auto-rows: minmax(150px, 24vh) }
 }
+.topo-btn.on { color: var(--faixa); border-color: var(--faixa) }
+@media (max-width: 360px) { .marca { font-size: 16px } .abas button { padding: 0 5px; font-size: 15px } .topo-btn { padding: 0 7px } }

@@ -79,8 +79,8 @@ export default function App() {
           <button className={rota === 'galeria' ? 'on' : ''} onClick={() => ir('galeria')}>Modelos</button>
         </nav>
         <span className="demo" title="Dados de exemplo e senhas de demonstração, guardados só neste navegador">Demonstração</span>
-        {admin ? <button className="btn topo-btn" onClick={() => sair('*')}><Icone n="pessoa" t={16} /> <span className="so-pc">Admin, </span>sair</button>
-          : <button className="btn topo-btn" onClick={() => setLoginAdmin(true)}><Icone n="pessoa" t={16} /> <span className="so-pc">Entrar como </span>admin</button>}
+        {admin ? <button className="btn topo-btn on" aria-label="Sair do admin" onClick={() => sair('*')}><Icone n="pessoa" t={16} /> <span className="so-pc">Admin, sair</span></button>
+          : <button className="btn topo-btn" aria-label="Entrar como admin" onClick={() => setLoginAdmin(true)}><Icone n="pessoa" t={16} /> <span className="so-pc">Entrar como admin</span></button>}
         <details className="menu">
           <summary className="btn topo-btn" aria-label="Dados"><Icone n="menu" t={16} /><span className="so-pc"> Dados</span></summary>
           <div className="menu-itens">
@@ -110,7 +110,7 @@ export default function App() {
         {rota === 'galeria' && <Galeria />}
       </main>
 
-      <footer className="rodape">Criado por Fábio Sarri e Eviton Capistrano</footer>
+      <footer className="rodape">Criado por Fábio Sarri</footer>
       {foto && <div className="lightbox" onClick={() => setFoto(null)}><img src={foto} alt="" /></div>}
       {loginAdmin && <LoginAdmin onFechar={() => setLoginAdmin(false)} />}
     </div>
