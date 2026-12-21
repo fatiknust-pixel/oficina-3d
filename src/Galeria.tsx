@@ -71,7 +71,7 @@ export default function Galeria() {
   return (
     <div className="galeria">
       <aside className="gal-lista">
-        <h1>Galeria de componentes</h1>
+        <h1>Modelos 3D</h1>
         {(['Caminhões', 'Equipamentos de baia', 'Bancada', 'Máquinas'] as const).map(g => (
           <section key={g}>
             <h3>{g}</h3>
@@ -108,7 +108,7 @@ export default function Galeria() {
               <Visor geo={geo} item={item} cor={cor} sel={sel} girar={girar} dir={vista.dir} n={n} onClick={() => setSel(s => !s)} />
             </div>
             <div className="gal-barra baixo">
-              <button className={`btn${girar ? ' on' : ''}`} onClick={() => setGirar(g => !g)}>{girar ? '⏸ Parar' : '▶ Girar'}</button>
+              <button className={`btn${girar ? ' on' : ''}`} onClick={() => setGirar(g => !g)}>{girar ? 'Parar giro' : 'Girar'}</button>
               {VISTAS.map(v => (
                 <button key={v.id} className="btn" onClick={() => { setGirar(false); setVista(v); setN(k => k + 1) }}>{v.nome}</button>
               ))}

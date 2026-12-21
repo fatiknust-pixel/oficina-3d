@@ -41,7 +41,7 @@ export const SENHA_ADMIN = 'admin' // demonstração
 
 // ---------------- status (mesmas cores no 3D e no dashboard) ----------------
 export type Status = 'livre' | 'no-prazo' | 'atencao' | 'atrasado' | 'concluido'
-export const COR_STATUS: Record<Status, string> = { 'no-prazo': '#3fae5a', atencao: '#e6c229', atrasado: '#d64545', livre: '#8a939e', concluido: '#3d8bd9' }
+export const COR_STATUS: Record<Status, string> = { 'no-prazo': '#2e8b4f', atencao: '#d49a00', atrasado: '#c63d2f', livre: '#9b9c97', concluido: '#2e6db4' }
 export const NOME_STATUS: Record<Status, string> = { 'no-prazo': 'No prazo', atencao: 'Atenção', atrasado: 'Atrasado', livre: 'Livre', concluido: 'Concluído' }
 
 export const progresso = (o: OS) => (o.etapas.length ? o.etapas.filter(e => e.estado === 'feita').length / o.etapas.length : 0)
